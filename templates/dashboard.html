@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-center mb-4">Twoja Lista Zadań</h2>
+
+        <form action="/dashboard" method="POST" class="d-flex mb-4 gap-2">
+            <input type="text" name="content" class="form-control" placeholder="Co masz do zrobienia?" required>
+            <button type="submit" class="btn btn-primary">Dodaj</button>
+        </form>
+
+        <div class="mb-3">
+            <span class="me-2">Sortuj:</span>
+            <a href="/dashboard" class="btn btn-outline-secondary btn-sm">Domyślnie (Data)</a>
+            <a href="/dashboard?sort=2" class="btn btn-outline-info btn-sm">Alfabetycznie (Bubble Sort)</a>
+        </div>
+
+        <table class="table table-hover shadow-sm bg-white rounded">
+            <thead>
+                <tr>
+                    <th>Treść zadania</th>
+                    <th>Status</th>
+                    <th>Data utworzenia</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr class="{{ 'table-success' if task.completed else '' }}">
+                    <td>
+                        {% if task.completed %}
+                            <del>{{ task.content }}</del>
+                        {% else %}
+                            {{ task.content }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ "Zrobione" if task.completed else "W toku" }}
+                    </td>
+                    <td>{{ task.date_created.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="/update/{{ task.id }}" class="btn btn-sm btn-success">
+                            {{ "Cofnij" if task.completed else "Wykonane" }}
+                        </a>
+                        <a href="/delete/{{ task.id }}" class="btn btn-sm btn-danger">Usuń</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Brak zadań. Dodaj pierwsze!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
